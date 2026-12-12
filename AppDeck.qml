@@ -395,7 +395,7 @@ Item {
     root.clearForceKillConfirmation()
     root.opened = false
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "appdeck.app")
+      root.shell.hide((root.manifest && root.manifest.id) || "mrjohnnycake.appdeck-plus")
   }
 
   function toggle() {

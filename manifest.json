@@ -1,11 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "appdeck.app",
-  "name": "AppDeck",
+  "id": "mrjohnnycake.appdeck-plus",
+  "name": "AppDeck Plus",
   "version": "0.3.0",
-  "author": "Turing-Cat",
-  "description": "Find, start, focus, close, or force-kill GUI applications",
-  "kinds": ["overlay"],
+  "author": "mrjohnnycake",
+  "description": "List-style app launcher and switcher for Omarchy (fork of Turing-Cat/AppDeck)",
+  "kinds": [
+    "overlay"
+  ],
   "keepLoaded": true,
-  "entryPoints": { "overlay": "AppDeck.qml" }
+  "entryPoints": {
+    "overlay": "AppDeck.qml"
+  },
+  "license": "MIT"
 }

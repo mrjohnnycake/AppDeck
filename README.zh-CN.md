@@ -26,22 +26,22 @@ AppDeck 是 Omarchy 桌面的应用启动与窗口切换插件。打开面板后
 在终端运行，并按提示确认安装：
 
 ```bash
-omarchy plugin add https://github.com/Turing-Cat/AppDeck.git --enable
+omarchy plugin add https://github.com/mrjohnnycake/AppDeck.git --enable
 ```
 
 已安装但尚未启用时，运行：
 
 ```bash
-omarchy plugin enable appdeck.app
+omarchy plugin enable mrjohnnycake.appdeck-plus
 ```
 
 ### 配置打开快捷键
 
-插件安装不会自动添加快捷键。在 `~/.config/hypr/bindings.lua` 中加入以下配置，将 `Alt + Space` 绑定到 AppDeck。`hl.unbind` 会替换这个组合键已有的绑定；也可以改成其他组合键。
+插件安装不会自动添加快捷键。在 `~/.config/hypr/bindings.lua` 中加入以下配置，将 `Super + Alt + Space` 绑定到 AppDeck。`hl.unbind` 会替换这个组合键已有的绑定；也可以改成其他组合键。
 
 ```lua
-hl.unbind("ALT + SPACE")
-o.bind("ALT + SPACE", "AppDeck", "omarchy-shell shell toggle appdeck.app")
+hl.unbind("SUPER + ALT + SPACE")
+o.bind("SUPER + ALT + SPACE", "AppDeck", "omarchy-shell shell toggle mrjohnnycake.appdeck-plus")
 ```
 
 重新加载并检查配置：
@@ -54,7 +54,7 @@ hyprctl configerrors
 也可以直接通过终端打开或关闭面板：
 
 ```bash
-omarchy-shell shell toggle appdeck.app
+omarchy-shell shell toggle mrjohnnycake.appdeck-plus
 ```
 
 ### 禁用或卸载
@@ -62,20 +62,20 @@ omarchy-shell shell toggle appdeck.app
 仅禁用插件、保留文件：
 
 ```bash
-omarchy plugin disable appdeck.app
+omarchy plugin disable mrjohnnycake.appdeck-plus
 ```
 
 卸载插件，在终端运行并按提示确认：
 
 ```bash
-omarchy plugin remove appdeck.app
+omarchy plugin remove mrjohnnycake.appdeck-plus
 ```
 
 如果配置了上文的快捷键，请从 `~/.config/hypr/bindings.lua` 中移除对应两行，再运行 `hyprctl reload`。如需恢复原来的绑定，在该文件中重新配置。插件不会自动修改快捷键。
 
 ## 使用
 
-1. 按 `Alt + Space` 打开面板。
+1. 按 `Super + Alt + Space` 打开面板。
 2. 输入应用名称，用 `↑`／`↓` 选择应用。
 3. 按 `Enter`：尚未运行的应用会收到启动请求；正在运行的应用会切换到最近使用的窗口。
 4. 需要指定窗口时，按 `Tab` 进入右侧窗口选择，再用 `Tab`／`Shift + Tab` 循环选择，按 `Enter` 切换。也可以直接点击目标窗口。
@@ -90,7 +90,7 @@ omarchy plugin remove appdeck.app
 
 | 快捷键或操作 | 功能 |
 | --- | --- |
-| `Alt + Space` | 打开／关闭面板，需按上文配置 |
+| `Super + Alt + Space` | 打开／关闭面板，需按上文配置 |
 | 输入文字 | 按应用名称模糊搜索 |
 | `↑` / `↓` | 选择上一个／下一个应用 |
 | `Page Up` / `Page Down` | 按页选择应用 |

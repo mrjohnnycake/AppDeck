@@ -1,4 +1,6 @@
-# AppDeck
+# AppDeck Plus
+
+A fork of [Turing-Cat/AppDeck](https://github.com/Turing-Cat/AppDeck), set up as a list-style replacement for Omarchy's dock app grid (`Super + Alt + Space`). Plugin id: `mrjohnnycake.appdeck-plus`.
 
 [中文](README.zh-CN.md) | **English**
 
@@ -26,22 +28,22 @@ No additional build step or background service is required.
 Run this in a terminal and confirm the installation when prompted:
 
 ```bash
-omarchy plugin add https://github.com/Turing-Cat/AppDeck.git --enable
+omarchy plugin add https://github.com/mrjohnnycake/AppDeck.git --enable
 ```
 
 If the plugin is already installed but disabled, run:
 
 ```bash
-omarchy plugin enable appdeck.app
+omarchy plugin enable mrjohnnycake.appdeck-plus
 ```
 
 ### Set an opening shortcut
 
-Installing the plugin does not add a keybinding. Add the following to `~/.config/hypr/bindings.lua` to bind `Alt + Space` to AppDeck. `hl.unbind` replaces any existing binding for that combination; you can choose another combination instead.
+Installing the plugin does not add a keybinding. Add the following to `~/.config/hypr/bindings.lua` to open AppDeck with `Super + Alt + Space` in place of the dock's app grid. `hl.unbind` replaces any existing binding for that combination; you can choose another combination instead.
 
 ```lua
-hl.unbind("ALT + SPACE")
-o.bind("ALT + SPACE", "AppDeck", "omarchy-shell shell toggle appdeck.app")
+hl.unbind("SUPER + ALT + SPACE")
+o.bind("SUPER + ALT + SPACE", "AppDeck", "omarchy-shell shell toggle mrjohnnycake.appdeck-plus")
 ```
 
 Reload and check the configuration:
@@ -54,7 +56,7 @@ hyprctl configerrors
 You can also toggle the panel from a terminal:
 
 ```bash
-omarchy-shell shell toggle appdeck.app
+omarchy-shell shell toggle mrjohnnycake.appdeck-plus
 ```
 
 ### Disable or remove
@@ -62,20 +64,20 @@ omarchy-shell shell toggle appdeck.app
 To disable AppDeck without removing its files:
 
 ```bash
-omarchy plugin disable appdeck.app
+omarchy plugin disable mrjohnnycake.appdeck-plus
 ```
 
 To uninstall it, run and confirm when prompted:
 
 ```bash
-omarchy plugin remove appdeck.app
+omarchy plugin remove mrjohnnycake.appdeck-plus
 ```
 
 If you added the shortcut above, remove those two lines from `~/.config/hypr/bindings.lua` and run `hyprctl reload`. Restore your previous binding there if needed. The plugin does not edit your keybindings automatically.
 
 ## Usage
 
-1. Press `Alt + Space` to open the panel.
+1. Press `Super + Alt + Space` to open the panel.
 2. Type an application name and use `↑` / `↓` to select an app.
 3. Press `Enter` to request an installed app to start, or focus a running app's most recently used window.
 4. To choose a specific window, press `Tab` to enter the window list. Cycle with `Tab` / `Shift + Tab`, then press `Enter` to switch. You can also click a window directly.
@@ -90,7 +92,7 @@ Chinese input requires a configured desktop input method. While composing text, 
 
 | Shortcut or action | Behavior |
 | --- | --- |
-| `Alt + Space` | Toggle the panel, after configuring the binding above |
+| `Super + Alt + Space` | Toggle the panel, after configuring the binding above |
 | Type text | Fuzzy-search application names |
 | `↑` / `↓` | Select the previous / next application |
 | `Page Up` / `Page Down` | Select applications by page |
