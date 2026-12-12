@@ -4,6 +4,8 @@ import "AppDeckModel.js" as AppDeckModel
 QtObject {
   id: selection
   property var entries: []
+  property bool runningAppsFirst: false
+  onRunningAppsFirstChanged: updateSearchResults(selectedApp, selectedIndex, true)
   signal resultsChanged()
   signal windowChosen()
   signal windowUnavailable()
@@ -31,7 +33,7 @@ QtObject {
 
   function updateSearchResults(previousSelection, previousIndex, preserveSelection) {
     selection.apps = AppDeckModel.searchResults(
-      selection.allApps, entries, selection.searchQuery)
+      selection.allApps, entries, selection.searchQuery, selection.runningAppsFirst)
     selection.selectedIdentity = preserveSelection
       ? AppDeckModel.reconcileSelectedIdentity(previousSelection, previousIndex, selection.apps)
       : selection.apps.length ? selection.apps[0].identity : ""

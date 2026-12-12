@@ -23,11 +23,13 @@ PanelWindow {
   }
   function focusInput() { searchInput.forceActiveFocus() }
   function focusControls() {
-    if (root.pendingForceKillApp) keyCatcher.forceActiveFocus()
+    if (root.pendingForceKillApp || root.pendingUninstallApp) keyCatcher.forceActiveFocus()
     else focusInput()
   }
   function beginConfirmation() { forceKillConfirm.selectedIndex = 1 }
   function handleConfirmation(event) { return forceKillConfirm.handleKey(event) }
+  function beginUninstallConfirmation() { uninstallConfirm.selectedIndex = 1 }
+  function handleUninstallConfirmation(event) { return uninstallConfirm.handleKey(event) }
   function revealApp(index) { appList.positionViewAtIndex(index, ListView.Contain) }
   function revealWindow(index) { windowList.positionViewAtIndex(index, ListView.Contain) }
 
@@ -65,7 +67,7 @@ PanelWindow {
     Item {
       id: keyCatcher
       anchors.fill: parent
-      z: root.pendingForceKillApp ? 20 : 0
+      z: root.pendingForceKillApp || root.pendingUninstallApp ? 20 : 0
       focus: root.opened
 
       Keys.priority: Keys.BeforeItem
@@ -94,6 +96,28 @@ PanelWindow {
         cornerRadius: root.cornerRadius
         onCanceled: root.completeForceKill(false)
         onConfirmed: root.completeForceKill(true)
+      }
+
+      ConfirmDialog {
+        id: uninstallConfirm
+
+        anchors.fill: parent
+        opened: root.pendingUninstallApp !== null
+        z: 10
+        message: root.pendingUninstallApp
+          ? "Uninstall “" + root.pendingUninstallApp.name + "”?"
+            + (root.pendingUninstallApp.running ? " It is still running." : "")
+          : ""
+        confirmText: "Uninstall"
+        background: root.background
+        foreground: root.foreground
+        scrim: root.scrim
+        selectedBackground: root.selectedBackground
+        selectedText: root.selectedText
+        fontFamily: root.fontFamily
+        cornerRadius: root.cornerRadius
+        onCanceled: root.completeUninstall(false)
+        onConfirmed: root.completeUninstall(true)
       }
     }
 
@@ -341,10 +365,12 @@ PanelWindow {
 
                   Text {
                     Layout.fillWidth: true
-                    text: root.selectedApp && root.selectedApp.kind === "launch"
+                    readonly property string version: root.versionOf(root.selectedApp)
+                    text: (root.selectedApp && root.selectedApp.kind === "launch"
                       ? root.selectedApp.desktopEntryId
                       : root.selectedApp && root.selectedApp.appId
-                        ? root.selectedApp.appId : "Unidentified App"
+                        ? root.selectedApp.appId : "Unidentified App")
+                      + (version ? " · " + version : "")
                     textFormat: Text.PlainText
                     color: root.foreground
                     opacity: 0.5
@@ -477,8 +503,8 @@ PanelWindow {
               Text {
                 Layout.fillWidth: true
                 text: root.selectedApp && root.selectedApp.kind === "launch"
-                  ? "Start this installed application"
-                  : "Close / Kill · all App Windows"
+                  ? "Start or uninstall this installed application"
+                  : "Close / Kill · all App Windows · Uninstall the app"
                 textFormat: Text.PlainText
                 color: root.foreground
                 opacity: 0.58
@@ -535,6 +561,17 @@ PanelWindow {
                   foreground: Color.urgent
                   fontFamily: root.fontFamily
                   onClicked: root.requestForceKill()
+                }
+
+                Button {
+                  objectName: "uninstallSelected"
+                  visible: root.canUninstall(root.selectedApp)
+                  Layout.fillWidth: panel.compactActions
+                  text: "Uninstall  ^Del"
+                  bordered: true
+                  foreground: Color.urgent
+                  fontFamily: root.fontFamily
+                  onClicked: root.requestUninstall()
                 }
               }
             }

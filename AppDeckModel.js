@@ -166,7 +166,7 @@ function runningAppForDesktopEntry(apps, desktopEntryId) {
   return null;
 }
 
-function searchResults(runningApps, desktopEntries, query) {
+function searchResults(runningApps, desktopEntries, query, runningAppsFirst) {
   var runningEntryIds = Object.create(null);
   var seenEntryIds = Object.create(null);
   var launchableApps = [];
@@ -212,7 +212,17 @@ function searchResults(runningApps, desktopEntries, query) {
   });
 
   var results = runningApps.concat(launchableApps);
-  if (!normalizedSearchText(query)) return results;
+  // AppDeck Plus: without a search, running apps come first in activity order
+  // (AppDeck's own order) only when the config asks for it; otherwise it is
+  // one alphabetical list, running or not.
+  if (!normalizedSearchText(query) && runningAppsFirst) return results;
+  if (!normalizedSearchText(query)) return results.slice().sort(function(a, b) {
+    var aName = a.name.toLowerCase();
+    var bName = b.name.toLowerCase();
+    if (aName !== bName) return aName < bName ? -1 : 1;
+    if (a.kind !== b.kind) return a.kind === "running" ? -1 : 1;
+    return a.identity < b.identity ? -1 : a.identity > b.identity ? 1 : 0;
+  });
 
   return results.map(function(app) {
     return { app: app, score: fuzzyNameScore(app.name, query) };

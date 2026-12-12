@@ -1,0 +1,7 @@
+# AppDeck Plus settings. Changes apply as soon as you save, even with the
+# panel open. config.toml is copied from config.example.toml on first run;
+# edit config.toml.
+
+# Put running apps at the top of the list, most recently used first, with the
+# rest below in alphabetical order. false: one alphabetical list, running or not.
+running_apps_first = false

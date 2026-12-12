@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons
 import qs.Ui
 import "AppDeckModel.js" as AppDeckModel
@@ -20,6 +21,8 @@ Item {
   property string pendingLaunchIdentity: ""
   readonly property var pendingForceKillApp: killController.pendingForceKillApp
   readonly property var forceKillRequests: killController.forceKillRequests
+  // The app waiting on the user to confirm uninstalling it: { id, name }.
+  property var pendingUninstallApp: null
 
   property var desktop: nativeDesktop.item
   Loader {
@@ -34,6 +37,7 @@ Item {
   AppDeckSelection {
     id: selection
     entries: root.desktopEntries()
+    runningAppsFirst: settings.runningAppsFirst
     onResultsChanged: root.revealSelected()
     onWindowChosen: root.revealSelectedWindow()
     onWindowUnavailable: {
@@ -63,6 +67,14 @@ Item {
     onSettled: root.restoreListFocus()
   }
 
+  AppDeckVersions {
+    id: versionScan
+  }
+
+  AppDeckConfig {
+    id: settings
+  }
+
   property color background: Color.menu.background
   property color foreground: Color.menu.text
   property color border: Color.menu.border
@@ -83,6 +95,50 @@ Item {
     var total = 0
     for (var i = 0; i < allApps.length; i++) total += allApps[i].windowCount
     return total
+  }
+
+  function versionOf(app) {
+    return app ? versionScan.of(app.desktopEntryId) : ""
+  }
+
+  function canUninstall(app) {
+    return !!app && String(app.desktopEntryId || "").trim() !== ""
+  }
+
+  function requestUninstall() {
+    root.clearPendingFocus()
+    root.footerMessage = ""
+    var app = root.selectedApp
+    if (!root.canUninstall(app)) {
+      root.footerMessage = "This app can't be uninstalled from here."
+      return
+    }
+    root.pendingUninstallApp = {
+      id: String(app.desktopEntryId).trim(),
+      name: app.name,
+      running: app.kind === "running"
+    }
+    view.beginUninstallConfirmation()
+    root.restoreListFocus()
+  }
+
+  function completeUninstall(confirmed) {
+    var pending = root.pendingUninstallApp
+    root.pendingUninstallApp = null
+    root.footerMessage = ""
+    if (confirmed && pending) {
+      // The same script Omarchy's app grid and menu use. Shell plugins that
+      // are not menus get no app library, so it is run directly. The login
+      // shell gives it the session PATH.
+      removal.createObject(root, {
+        command: ["bash", "-lc", 'exec "$@"', "bash",
+          (Quickshell.env("OMARCHY_PATH") || "/usr/share/omarchy") + "/bin/omarchy-remove-launcher-entry",
+          pending.id, String(pending.name || pending.id)],
+        running: true
+      })
+      root.footerMessage = "Uninstalling “" + pending.name + "”…"
+    }
+    root.restoreListFocus()
   }
 
   function iconSource(icon) {
@@ -156,6 +212,11 @@ Item {
       return
     }
 
+    if (root.pendingUninstallApp) {
+      if (view.handleUninstallConfirmation(event)) event.accepted = true
+      return
+    }
+
     if (event.key === Qt.Key_Escape) {
       if (root.searchQuery) root.setSearchQuery("")
       else root.dismiss()
@@ -166,6 +227,9 @@ Item {
     } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
         && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
       root.selectWindow(event.key === Qt.Key_Backtab || event.modifiers & Qt.ShiftModifier ? -1 : 1)
+      event.accepted = true
+    } else if (event.key === Qt.Key_Delete && event.modifiers === Qt.ControlModifier) {
+      root.requestUninstall()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete) {
       if (root.windowSelectionActive) {
@@ -210,10 +274,15 @@ Item {
     root.clearPendingFocus()
     root.pendingLaunchIdentity = ""
     root.clearForceKillConfirmation()
+    root.pendingUninstallApp = null
     root.setSearchQuery("")
     root.footerMessage = ""
     root.rebuild()
-    root.selectedIdentity = AppDeckModel.initialSelectedIdentity(root.apps)
+    versionScan.refresh()
+    // The list is alphabetical, so the previous app comes from the running
+    // apps, which stay in activity order.
+    root.selectedIdentity = AppDeckModel.initialSelectedIdentity(root.allApps)
+      || (root.apps.length ? root.apps[0].identity : "")
     root.opened = true
     Qt.callLater(function() {
       view.focusInput()
@@ -385,6 +454,7 @@ Item {
     root.clearPendingFocus()
     root.pendingLaunchIdentity = ""
     root.clearForceKillConfirmation()
+    root.pendingUninstallApp = null
     root.opened = false
   }
 
@@ -393,6 +463,7 @@ Item {
     root.clearPendingFocus()
     root.pendingLaunchIdentity = ""
     root.clearForceKillConfirmation()
+    root.pendingUninstallApp = null
     root.opened = false
     if (root.shell && typeof root.shell.hide === "function")
       root.shell.hide((root.manifest && root.manifest.id) || "mrjohnnycake.appdeck-plus")
@@ -401,6 +472,22 @@ Item {
   function toggle() {
     if (root.opened) root.dismiss()
     else root.open("{}")
+  }
+
+  // An uninstall in progress. A package uninstall asks for a password in a
+  // terminal, and the script says "terminal" first: AppDeck steps aside.
+  Component {
+    id: removal
+
+    Process {
+      stdout: SplitParser {
+        onRead: function(line) { if (line === "terminal" && root.opened) root.dismiss() }
+      }
+      onExited: function(exitCode) {
+        if (exitCode !== 0 && root.opened) root.footerMessage = "Unable to uninstall this app."
+        destroy()
+      }
+    }
   }
 
   Timer {

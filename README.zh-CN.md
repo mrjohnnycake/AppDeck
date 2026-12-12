@@ -1,6 +1,8 @@
-# AppDeck
+# AppDeck Plus
 
 **中文** | [English](README.md)
+
+> AppDeck Plus 是 [Turing-Cat/AppDeck](https://github.com/Turing-Cat/AppDeck) 的分支。本分支新增的功能（字母顺序列表、版本号、卸载、`config.toml` 配置文件）仅在[英文 README](README.md#what-appdeck-plus-adds) 中说明。
 
 AppDeck 是 Omarchy 桌面的应用启动与窗口切换插件。打开面板后，可以搜索并启动应用，也可以在正在运行的应用及其多个窗口之间切换，包括位于不同虚拟桌面的窗口。
 

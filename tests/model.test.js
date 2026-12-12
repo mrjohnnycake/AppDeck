@@ -228,6 +228,9 @@ test("software search includes installed apps when empty and ranks all matches t
   ];
 
   assert.deepEqual(searchResults(running, entries, "").map(result => result.name), [
+    "Code Editor", "Fox", "Team Chat", "Web Browser"
+  ]);
+  assert.deepEqual(searchResults(running, entries, "", true).map(result => result.name), [
     "Web Browser", "Code Editor", "Fox", "Team Chat"
   ]);
   assert.deepEqual(searchResults(running, entries, "editor code").map(result => result.name), [
