@@ -31,6 +31,24 @@ function ownerSnapshot(snapshots, index, seen) {
   return snapshot;
 }
 
+// AppDeck Plus: the extra words a desktop entry offers for search, its
+// Keywords and GenericName ("chess" for a chess game, "browser" for a web
+// browser), lower-cased and split into words.
+function entrySearchWords(entry) {
+  if (!entry) return [];
+  var keywords = "";
+  try {
+    if (entry.keywords && typeof entry.keywords.join === "function")
+      keywords = entry.keywords.join(" ");
+    else if (entry.keywords && typeof entry.keywords.length === "number")
+      keywords = Array.prototype.slice.call(entry.keywords).join(" ");
+  } catch (error) {
+    keywords = "";
+  }
+  return normalizedSearchText(keywords + " " + String(entry.genericName || ""))
+    .split(/[\s,;:.\/\\()_+-]+/).filter(function(word) { return word.length > 0; });
+}
+
 function runningApps(snapshots, desktopEntryLookup) {
   var groups = [];
   var groupsByIdentity = Object.create(null);
@@ -67,6 +85,7 @@ function runningApps(snapshots, desktopEntryLookup) {
         desktopEntryId: String((entry && entry.id) || ""),
         name: String((entry && entry.name) || appId || owner.title || "Unidentified App"),
         icon: String((entry && entry.icon) || "application-x-executable"),
+        searchWords: entrySearchWords(entry),
         windowCount: 0,
         workspaces: [],
         currentTitle: "",
@@ -153,6 +172,39 @@ function fuzzyNameScore(name, query) {
   return score;
 }
 
+// AppDeck Plus: an app whose name does not match can still match through its
+// search words. Every query term has to start one of those words or appear in
+// the name. Scores stay below KEYWORD_TIER, so name matches always rank first.
+var KEYWORD_TIER = 1000000;
+
+function keywordScore(app, query) {
+  var normalizedQuery = normalizedSearchText(query);
+  var words = (app && app.searchWords) || [];
+  if (!normalizedQuery || !words.length) return -1;
+
+  var name = normalizedSearchText(app.name);
+  var terms = normalizedQuery.split(" ");
+  var score = 0;
+  for (var i = 0; i < terms.length; i++) {
+    var term = terms[i];
+    var best = name.indexOf(term) !== -1 ? 1500 : -1;
+    for (var j = 0; j < words.length; j++) {
+      if (words[j] === term) best = Math.max(best, 2000);
+      else if (words[j].indexOf(term) === 0)
+        best = Math.max(best, 1000 - (words[j].length - term.length));
+    }
+    if (best < 0) return -1;
+    score += best;
+  }
+  return Math.min(score, KEYWORD_TIER - 1);
+}
+
+function appSearchScore(app, query) {
+  var nameScore = fuzzyNameScore(app.name, query);
+  if (nameScore >= 0) return KEYWORD_TIER + nameScore;
+  return keywordScore(app, query);
+}
+
 function runningAppForDesktopEntry(apps, desktopEntryId) {
   var id = normalizedDesktopEntryId(desktopEntryId);
   if (!id) return null;
@@ -194,6 +246,7 @@ function searchResults(runningApps, desktopEntries, query, runningAppsFirst) {
       desktopEntry: entry,
       name: name,
       icon: String(entry.icon || "application-x-executable"),
+      searchWords: entrySearchWords(entry),
       windowCount: 0,
       workspaces: [],
       currentTitle: "",
@@ -225,7 +278,7 @@ function searchResults(runningApps, desktopEntries, query, runningAppsFirst) {
   });
 
   return results.map(function(app) {
-    return { app: app, score: fuzzyNameScore(app.name, query) };
+    return { app: app, score: appSearchScore(app, query) };
   }).filter(function(result) {
     return result.score >= 0;
   }).sort(function(a, b) {
@@ -427,6 +480,8 @@ if (typeof module !== "undefined") {
     fuzzyNameScore: fuzzyNameScore,
     runningAppForDesktopEntry: runningAppForDesktopEntry,
     searchResults: searchResults,
+    entrySearchWords: entrySearchWords,
+    keywordScore: keywordScore,
     orderRunningApps: orderRunningApps,
     initialSelectedIdentity: initialSelectedIdentity,
     mostRecentlyActiveAppWindow: mostRecentlyActiveAppWindow,

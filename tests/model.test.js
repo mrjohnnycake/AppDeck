@@ -520,3 +520,25 @@ test("Page movement uses the visible page size and stops at result boundaries", 
     pageSelectionIndex(0, 0, 4, 1)
   ], [4, 0, 5, 9, 0, -1]);
 });
+
+test("AppDeck Plus: search also matches Keywords and GenericName, after name matches", () => {
+  const mateEntry = { id: "mate", name: "Mate", keywords: ["chess", "game", "checkmate"] };
+  const entries = [
+    mateEntry,
+    { id: "org.chessly", name: "Chessly" },
+    { id: "org.web", name: "Web", genericName: "Web Browser" },
+    { id: "org.notes", name: "Notes", keywords: ["text"] }
+  ];
+
+  assert.deepEqual(searchResults([], entries, "chess").map(result => result.name), [
+    "Chessly", "Mate"
+  ]);
+  assert.deepEqual(searchResults([], entries, "browser").map(result => result.name), ["Web"]);
+  assert.deepEqual(searchResults([], entries, "chess game").map(result => result.name), ["Mate"]);
+  assert.deepEqual(searchResults([], entries, "mate chess").map(result => result.name), ["Mate"]);
+  // Keywords match by word start, not anywhere inside a word.
+  assert.deepEqual(searchResults([], entries, "ext").map(result => result.name), []);
+
+  const running = runningApps([{ id: "mate", appId: "mate", title: "Mate" }], () => mateEntry);
+  assert.deepEqual(searchResults(running, [], "checkm").map(result => result.kind), ["running"]);
+});

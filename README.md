@@ -16,6 +16,7 @@ AppDeck is an application launcher and window switcher for the Omarchy desktop. 
 Everything above comes from AppDeck. This fork adds:
 
 - **One alphabetical list.** Without a search, every app is listed A–Z, running or not. AppDeck's original order (running apps first, most recently used at the top) is one setting away; see [Configuration](#configuration). Search results are still ranked by how well they match.
+- **Search by keywords.** Besides the name, search matches the words an app's desktop file lists under `Keywords` and `GenericName`, so `chess` finds a chess game called Mate and `browser` finds every web browser. Each typed word must start one of those words or appear in the name. Apps matched this way come after apps whose name matches.
 - **App versions.** The details card shows the selected app's package version next to its id (for example `brave-origin · 1.101.63`), read with Omarchy's `omarchy-launch-versions` each time the panel opens.
 - **Uninstall.** `Ctrl + Delete` or the Uninstall button removes the selected app after a confirmation, using Omarchy's own `omarchy-remove-launcher-entry`, the same as the app grid. A package removal opens a terminal for your password, and the panel closes to make way for it.
 - **A config file**, `config.toml`, for settings like the list order.
@@ -121,7 +122,7 @@ running_apps_first = false
 | Shortcut or action | Behavior |
 | --- | --- |
 | `Super + Alt + Space` | Toggle the panel, after configuring the binding above |
-| Type text | Fuzzy-search application names |
+| Type text | Fuzzy-search application names, then match desktop-file keywords and generic names |
 | `↑` / `↓` | Select the previous / next application |
 | `Page Up` / `Page Down` | Select applications by page |
 | `Home` / `End` | Select the first / last application |
