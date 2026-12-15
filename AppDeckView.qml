@@ -184,6 +184,18 @@ PanelWindow {
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
         }
+
+        Button {
+          objectName: "runningOnly"
+          Layout.alignment: Qt.AlignTop
+          text: "Running  ^R"
+          tooltipText: root.runningOnly ? "Show all apps" : "Show only running apps"
+          bordered: true
+          selected: root.runningOnly
+          foreground: root.foreground
+          fontFamily: root.fontFamily
+          onClicked: root.toggleRunningOnly()
+        }
       }
 
       Rectangle {
@@ -290,8 +302,8 @@ PanelWindow {
               anchors.centerIn: parent
               width: parent.width - Style.spacing.panelPadding * 2
               text: root.hasSearchQuery
-                ? "No matching apps"
-                : "No Apps"
+                ? (root.runningOnly ? "No matching running apps" : "No matching apps")
+                : root.runningOnly ? "No running apps" : "No Apps"
               textFormat: Text.PlainText
               horizontalAlignment: Text.AlignHCenter
               color: root.foreground

@@ -14,6 +14,7 @@ Item {
   readonly property var allApps: selection.allApps
   readonly property var apps: selection.apps
   readonly property string searchQuery: selection.searchQuery
+  property alias runningOnly: selection.runningOnly
   property alias selectedIdentity: selection.selectedIdentity
   readonly property string selectedWindowId: selection.selectedWindowId
   property string footerMessage: ""
@@ -241,6 +242,9 @@ Item {
       else if (event.modifiers === Qt.NoModifier)
         root.requestGracefulClose()
       event.accepted = true
+    } else if (event.key === Qt.Key_R && event.modifiers === Qt.ControlModifier) {
+      root.toggleRunningOnly()
+      event.accepted = true
     } else if (event.key === Qt.Key_U && event.modifiers === Qt.ControlModifier) {
       root.setSearchQuery("")
       event.accepted = true
@@ -288,6 +292,13 @@ Item {
       view.focusInput()
       root.revealSelected()
     })
+  }
+
+  function toggleRunningOnly() {
+    root.clearPendingFocus()
+    root.footerMessage = ""
+    root.runningOnly = !root.runningOnly
+    root.restoreListFocus()
   }
 
   function setSearchQuery(query) {

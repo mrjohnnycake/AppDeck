@@ -6,6 +6,9 @@ QtObject {
   property var entries: []
   property bool runningAppsFirst: false
   onRunningAppsFirstChanged: updateSearchResults(selectedApp, selectedIndex, true)
+  // AppDeck Plus: the header's "Running" toggle hides apps that aren't running.
+  property bool runningOnly: false
+  onRunningOnlyChanged: updateSearchResults(selectedApp, selectedIndex, true)
   signal resultsChanged()
   signal windowChosen()
   signal windowUnavailable()
@@ -32,8 +35,11 @@ QtObject {
   onAppsChanged: reconcileWindowSelection()
 
   function updateSearchResults(previousSelection, previousIndex, preserveSelection) {
-    selection.apps = AppDeckModel.searchResults(
+    var results = AppDeckModel.searchResults(
       selection.allApps, entries, selection.searchQuery, selection.runningAppsFirst)
+    selection.apps = selection.runningOnly
+      ? results.filter(function(app) { return app.kind === "running" })
+      : results
     selection.selectedIdentity = preserveSelection
       ? AppDeckModel.reconcileSelectedIdentity(previousSelection, previousIndex, selection.apps)
       : selection.apps.length ? selection.apps[0].identity : ""

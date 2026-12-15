@@ -18,6 +18,7 @@ Everything above comes from AppDeck. This fork adds:
 - **One alphabetical list.** Without a search, every app is listed A–Z, running or not. AppDeck's original order (running apps first, most recently used at the top) is one setting away; see [Configuration](#configuration). Search results are still ranked by how well they match.
 - **Search by keywords.** Besides the name, search matches the words an app's desktop file lists under `Keywords` and `GenericName`, so `chess` finds a chess game called Mate and `browser` finds every web browser. Each typed word must start one of those words or appear in the name. Apps matched this way come after apps whose name matches.
 - **App versions.** The details card shows the selected app's package version next to its id (for example `brave-origin · 1.101.63`), read with Omarchy's `omarchy-launch-versions` each time the panel opens.
+- **Running filter.** The Running button in the top right (or `Ctrl + R`) hides apps that aren't running. It stays on until you turn it off or the shell restarts.
 - **Uninstall.** `Ctrl + Delete` or the Uninstall button removes the selected app after a confirmation, using Omarchy's own `omarchy-remove-launcher-entry`, the same as the app grid. A package removal opens a terminal for your password, and the panel closes to make way for it.
 - **A config file**, `config.toml`, for settings like the list order.
 
@@ -132,6 +133,7 @@ running_apps_first = false
 | Click an application row | Focus its most recent window, or start the app |
 | Click a window row | Focus that window |
 | `Ctrl + U` | Clear the search |
+| `Ctrl + R` / Running button | Show only running apps, or all apps again |
 | `Delete` | Request all windows of the selected app to close |
 | `Shift + Delete` | Open the selected app's Kill confirmation |
 | `Ctrl + Delete` / Uninstall button | Uninstall the selected app after confirmation, using Omarchy's own uninstall (a package removal asks for your password in a terminal) |
